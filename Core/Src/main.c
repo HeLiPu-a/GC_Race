@@ -96,6 +96,11 @@ int main(void)
   MX_TIM1_Init();
   MX_TIM4_Init();
   MX_UART5_Init();
+  MX_UART4_Init();
+  MX_USART3_UART_Init();
+  MX_USART2_UART_Init();
+  MX_USART6_UART_Init();
+  MX_TIM12_Init();
   /* USER CODE BEGIN 2 */
 	
 //	HAL_TIM_PWM_Start(&htim9,TIM_CHANNEL_1);

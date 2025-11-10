@@ -10,8 +10,8 @@
       <TargetName>GC_Race</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
-      <pArmCC>6210000::V6.21::ARMCLANG</pArmCC>
-      <pCCUsed>6210000::V6.21::ARMCLANG</pCCUsed>
+      <pArmCC>6230000::V6.23::ARMCLANG</pArmCC>
+      <pCCUsed>6230000::V6.23::ARMCLANG</pCCUsed>
       <uAC6>1</uAC6>
       <TargetOption>
         <TargetCommonOption>
@@ -82,7 +82,7 @@
           </BeforeMake>
           <AfterMake>
             <RunUserProg1>0</RunUserProg1>
-            <RunUserProg2>1</RunUserProg2>
+            <RunUserProg2>0</RunUserProg2>
             <UserProg1Name></UserProg1Name>
             <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
@@ -315,7 +315,7 @@
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
-            <Optim>1</Optim>
+            <Optim>2</Optim>
             <oTime>0</oTime>
             <SplitLS>0</SplitLS>
             <OneElfS>1</OneElfS>
@@ -324,14 +324,14 @@
             <PlainCh>0</PlainCh>
             <Ropi>0</Ropi>
             <Rwpi>0</Rwpi>
-            <wLevel>3</wLevel>
+            <wLevel>1</wLevel>
             <uThumb>0</uThumb>
             <uSurpInc>0</uSurpInc>
             <uC99>1</uC99>
             <uGnu>0</uGnu>
             <useXO>0</useXO>
-            <v6Lang>3</v6Lang>
-            <v6LangP>3</v6LangP>
+            <v6Lang>6</v6Lang>
+            <v6LangP>9</v6LangP>
             <vShortEn>1</vShortEn>
             <vShortWch>1</vShortWch>
             <v6Lto>0</v6Lto>
@@ -339,7 +339,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>USE_HAL_DRIVER,STM32F407xx</Define>
+              <Define>USE_HAL_DRIVER,STM32F407xx,USE_STDPERIPH_DRIVER,ARM_MATH_CM4</Define>
               <Undefine></Undefine>
               <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../USER/Application;../USER/Calculation;../USER/Hardware</IncludePath>
             </VariousControls>
@@ -1535,20 +1535,40 @@
               <FileType>5</FileType>
               <FilePath>..\USER\Hardware\GYRO_fuc.h</FilePath>
             </File>
+            <File>
+              <FileName>xbox_hid.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Hardware\xbox_hid.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>xbox_hid.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Hardware\xbox_hid.h</FilePath>
+            </File>
+            <File>
+              <FileName>servo.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Application\servo.h</FilePath>
+            </File>
+            <File>
+              <FileName>servo.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Application\servo.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
           <GroupName>Calculation</GroupName>
           <Files>
             <File>
-              <FileName>pid.cpp</FileName>
-              <FileType>8</FileType>
-              <FilePath>..\USER\Calculation\pid.cpp</FilePath>
-            </File>
-            <File>
               <FileName>pid.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\USER\Calculation\pid.h</FilePath>
+            </File>
+            <File>
+              <FileName>pid.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Calculation\pid.cpp</FilePath>
             </File>
             <File>
               <FileName>pid_init.cpp</FileName>
@@ -1559,6 +1579,26 @@
               <FileName>pid_init.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\USER\Calculation\pid_init.h</FilePath>
+            </File>
+            <File>
+              <FileName>Vector2D.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Calculation\Vector2D.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>Vector2D.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Calculation\Vector2D.h</FilePath>
+            </File>
+            <File>
+              <FileName>TrapezoidalPlanner.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Calculation\TrapezoidalPlanner.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>TrapezoidalPlanner.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Calculation\TrapezoidalPlanner.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1575,6 +1615,56 @@
               <FileType>5</FileType>
               <FilePath>..\USER\Application\Start.h</FilePath>
             </File>
+            <File>
+              <FileName>Detect_btn.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Application\Detect_btn.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>Detect_btn.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Application\Detect_btn.h</FilePath>
+            </File>
+            <File>
+              <FileName>xbox_ctrl.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Application\xbox_ctrl.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>xbox_ctrl.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Application\xbox_ctrl.h</FilePath>
+            </File>
+            <File>
+              <FileName>diff_chassis_ctrl.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Application\diff_chassis_ctrl.h</FilePath>
+            </File>
+            <File>
+              <FileName>diff_chassis_ctrl.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Application\diff_chassis_ctrl.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>Host.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Application\Host.h</FilePath>
+            </File>
+            <File>
+              <FileName>Host.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Application\Host.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>auto_state.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\Application\auto_state.h</FilePath>
+            </File>
+            <File>
+              <FileName>auto_state.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\USER\Application\auto_state.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1589,6 +1679,12 @@
     <components>
       <component Cclass="CMSIS" Cgroup="CORE" Cvendor="ARM" Cversion="5.6.0" condition="ARMv6_7_8-M Device">
         <package name="CMSIS" schemaVersion="1.7.7" url="http://www.keil.com/pack/" vendor="ARM" version="5.9.0"/>
+        <targetInfos>
+          <targetInfo name="GC_Race"/>
+        </targetInfos>
+      </component>
+      <component Cclass="CMSIS" Cgroup="DSP" Cvariant="Source" Cvendor="ARM" Cversion="1.15.0" condition="CMSISCORE">
+        <package name="CMSIS-DSP" schemaVersion="1.7.7" url="https://www.keil.com/pack/" vendor="ARM" version="1.15.0"/>
         <targetInfos>
           <targetInfo name="GC_Race"/>
         </targetInfos>

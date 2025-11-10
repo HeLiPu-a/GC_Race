@@ -10,11 +10,12 @@ void GYRO::Get_Data()
 {
 	 GYR_Updata();
 	 Yaw_angle = fAngle[2]*to_rad;
+	 Z_Acc = fAcc[2];
+	 Y_Acc = fAcc[1];
+	 X_Acc = fAcc[0];
 }
 
 void GYRO::handleReceiveData(uint8_t byte)
 {
-//	WitSerialDataIn(GYR_Buffer[0]);
 	WitSerialDataIn(byte);
-//	HAL_UART_Receive_IT(&huart5, (uint8_t *)GYR_Buffer, 1);
 }

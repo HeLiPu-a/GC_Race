@@ -33,6 +33,9 @@ class GYRO: public SerialDevice
 {
 	public:
 		float Yaw_angle = 0;
+		float Z_Acc = 0;
+		float Y_Acc = 0;
+		float X_Acc = 0;
 		UART_HandleTypeDef *huart_ = NULL;
 		GYRO(UART_HandleTypeDef *huartx);
 	  void Get_Data();

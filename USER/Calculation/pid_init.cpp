@@ -13,14 +13,33 @@
 
 
 // M3508的PID初始化
-pid_param_t wheel_param = {.Kp = 50, 
-                          .Ki = 0.1, 
-                          .Kd = 0.900, 
-                          .Integral_Separation = 1700,
-                          .deadzone = 50,
-                          .i_max = 3000,
+pid_param_t wheel_param = {.Kp = 1000, 
+                          .Ki = 72.425, 
+                          .Kd = 1.725, 
+                          .Integral_Separation = 90,
+                          .deadzone = 9,
+                          .i_max = 100,
                           .output_max = 30000, 
-                          .dt = 4};
+                          .dt = 2};
+
+pid_param_t angle_param = {.Kp = 1.65, 
+                          .Ki = 0.85, 
+                          .Kd = 0.00, 
+                          .Integral_Separation = 85,
+                          .deadzone = 0.08,
+                          .i_max = 0.5,
+                          .output_max = 2, 
+                          .dt = 2};				
+
+			
+pid_param_t dis_param = {.Kp = 1.5, 
+                          .Ki = 0.6, 
+                          .Kd = 0.00, 
+                          .Integral_Separation = 85,
+                          .deadzone = 0.08,
+                          .i_max = 0.5,
+                          .output_max = 2, 
+                          .dt = 2};											
 
 pid_param_t position_param = {.Kp = 0.1, 
                               .Ki = 0.2, 
@@ -34,6 +53,8 @@ pid_param_t position_param = {.Kp = 0.1,
 pid_func_t wheel_func= {true, true, true,true};
 pid mypid_left(&wheel_param,&wheel_func);
 pid mypid_right(&wheel_param,&wheel_func);
+pid mypid_angle(&angle_param,&wheel_func);
+pid mypid_dis(&dis_param,&wheel_func);
 // 位置环PID初始化
 
 pid_func_t position_pid_func = {true, true, true,true};

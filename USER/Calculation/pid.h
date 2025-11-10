@@ -5,6 +5,8 @@
 extern "C" 
 {
 #endif
+#include <stdio.h>
+#include <math.h>
 #ifdef __cplusplus
 }
 #endif
@@ -43,13 +45,16 @@ typedef struct
     bool USE_I_MAX;
     bool USE_OUTPUT_MAX;  
 }pid_func_t;
-
+#define pi 3.14159
 // pid类
 class pid
 {
 public:
     pid(pid_param_t *param_, pid_func_t *func_);
     float calculate(float setpoint, float input);    // 计算输出
+		float angle_calculate(float setpoint, float input);    // 计算输出
+		float angleDifference(float a, float b);
+		float dis_calculate(float setpiont_, float input_);
 		void Set_PID(pid_param_t *param);
 private:
     pid_param_t param;

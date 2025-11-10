@@ -14,6 +14,15 @@ extern "C"
 #include "pid_init.h"
 #include "M310.h"
 #include "GYRO_fuc.h"
+#include "xbox_hid.h"
+#include "Detect_btn.h"
+#include "xbox_ctrl.h"
+#include "diff_chassis_ctrl.h"
+#include "servo.h"
+#include "Host.h"
+#include "auto_state.h"
+#include "FreeRTOS.h"
+#include "cmsis_os.h"
 /*引用外部文件end*/	
 
 
@@ -25,7 +34,7 @@ void point_track_tasks(void);
 /*函数声明end*/	
 	
 /* 检查按键状态的间隔时间 */	
-#define Interval_time 2
+
 
 #ifdef __cplusplus
 }

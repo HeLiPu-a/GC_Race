@@ -11,13 +11,15 @@
 #define ANGLE_UPDATE	0x04
 #define MAG_UPDATE		0x08
 #define READ_UPDATE		0x80
-#define to_rad 0.0174533		//角度*to_rad = 弧度
+#define to_rad 0.0174533		
 
 
 unsigned char ucTemp[1];
 static volatile char s_cDataUpdate = 0, s_cCmd = 0xff;
 uint8_t GYR_Buffer[1];
 float fAngle[3];
+float fAcc[3];
+
 float rad;
 int i;
 
@@ -82,6 +84,7 @@ void GYR_Updata(void)
 		{
 			for(i = 0; i < 3; i++)
 			{
+				fAcc[i] = sReg[AX+i] / 32768.0f * 16.0f;
 				fAngle[i] = sReg[Roll+i] / 32768.0f * 180.0f;
 			}
 
@@ -90,13 +93,18 @@ void GYR_Updata(void)
 //				printf("angle:%.3f\r\n",fAngle[2]);
 				s_cDataUpdate &= ~ANGLE_UPDATE;
 			}
-			//将角度转为弧度并赋值给电机属性，由于浮点数计算比较慢，所以后面两个直接用第一个来赋值，避免没必要的计算
-//			Motor_Msg[0].ANGLE = fAngle[2]*to_rad;
-//			Motor_Msg[1].ANGLE = Motor_Msg[0].ANGLE;
-//			Motor_Msg[2].ANGLE = Motor_Msg[0].ANGLE;
+			if(s_cDataUpdate & GYRO_UPDATE)
+			{
+				s_cDataUpdate &= ~GYRO_UPDATE;
+			}
+			if(s_cDataUpdate & ANGLE_UPDATE)
+			{	
+				s_cDataUpdate &= ~ANGLE_UPDATE;
+			}
 		}
 	
 }
+
 
 
 

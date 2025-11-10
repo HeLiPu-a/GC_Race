@@ -120,7 +120,7 @@ void StartDefaultTask(void *argument)
   for(;;)
   {
 		Start_tasks();
-    osDelay(4);
+    osDelay(2);
   }
   /* USER CODE END StartDefaultTask */
 }

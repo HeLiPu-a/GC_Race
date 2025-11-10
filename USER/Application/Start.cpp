@@ -1,19 +1,47 @@
 #include "Start.h"
-#define VOFA_DEBUG
-
+//#define VOFA_DEBUG
+//#define motor_handle &M_Right
+//电机C
 M310 M_Left(&htim1,&htim4,
             TIM_CHANNEL_1,TIM_CHANNEL_2,
             TIM_CHANNEL_1,TIM_CHANNEL_2,
             &mypid_left);
+//电机B
 M310 M_Right(&htim9,&htim3,
+            TIM_CHANNEL_2,TIM_CHANNEL_1,
             TIM_CHANNEL_1,TIM_CHANNEL_2,
-            TIM_CHANNEL_1,TIM_CHANNEL_2,
-            &mypid_left);
-GYRO GYRO1(&huart5);
+            &mypid_right);
+//舵机实例化
+servo servoL(&htim12,TIM_CHANNEL_1,180);
+servo servoR(&htim12,TIM_CHANNEL_2,180);
+//mpu实例化
+GYRO GYRO1(&huart4);
+//手柄相关实例化
+xbox xbox1(&huart5);
+DetectBtn DetectBtn1(&xbox1);
+xbox_controler xbox_vel(&DetectBtn1,&xbox1);
+//debug串口
+SerialDevice Debug_Port(&huart6);
+//底盘控制器
+diff_chassis chassis(&M_Left,&M_Right,&GYRO1,&servoL,&servoR,
+											&mypid_angle,&mypid_dis,true);
+//上位机
+Host maixcam(&huart2);
+//关键点位 
+Vector2D start(0.0f,0.5f);
+Vector2D mid(0.0f,1.2f);
+Vector2D mid_point(-0.5f,1.2f);
+Vector2D front_area_point(-0.85f,1.2f);
+Vector2D ball_area_point(-1.1f,1.2f);
+//auto_stater auto_ctrler(&maixcam,&chassis);
 
 /* 速度映射 */
 uint16_t Spe_map = 50;
 uint16_t W_map   = 30;
+//动作状态机函数
+void first_action();//开始时撞开球，只执行一次
+void catch_ball_action();//放球
+void back_action();//放球后后退开始下一轮抓球
 
 #ifdef VOFA_DEBUG 
 
@@ -32,15 +60,26 @@ static void VOFA_set_pid(M310* motor)
 	(*motor).SetSpeed(vofa_debug.rxData_.RxFloat_buf[0]);//
 }
 
-static void VOFA_establish_channels()
+static void VOFA_establish_channels(M310* motor)
 {	
 
-		vofa_debug.SendFloat(M_Left.M310_info.current_speed);
-	  vofa_debug.SendFloat(M_Left.M310_info.target_speed);
+		vofa_debug.SendFloat((*motor).M310_info.current_speed);
+	  vofa_debug.SendFloat((*motor).M310_info.target_speed);
 	/* 需要保证这一个函数在最后才被调用 */
 	vofa_debug.VOFA_SendEND();
 }
 
+#endif
+
+#if 1
+	double x_v =0;
+	double y_v =0;
+	double z_v =0;
+	double x_dis =0;
+	double y_dis =0;
+	double z_dis =0;
+	uint32_t current_time = HAL_GetTick();
+	double dt = 0;
 #endif
 
 extern "C" void before_Start_tasks(void)
@@ -48,183 +87,206 @@ extern "C" void before_Start_tasks(void)
 	M_Left.M_Init();
 	M_Right.M_Init();
 	GYR_Init();
+	xbox1.startUartReceiveIT();
   /* 初始化can邮箱 */
 
 	/* 初始化各个电机的PID参数 */
-	//芜湖 已简化
+	//芜湖 已简化8
 	
 	/* 开启串口中断 */
 	
+	maixcam.startUartReceiveIT();
 	GYRO1.startUartReceiveIT();
-	
+	servoL.reset();
+	servoR.reset();
+	chassis.base_angle = chassis.GYR->Yaw_angle;
 #ifdef VOFA_DEBUG
 	vofa_debug.startUartReceiveIT();
-	vofa_debug.rxData_.RxFloat_buf[1] = 18.175;
-	vofa_debug.rxData_.RxFloat_buf[2] = 1;
-	vofa_debug.rxData_.RxFloat_buf[3] = 0.900;
-	vofa_debug.rxData_.RxFloat_buf[4] = 30;
-	vofa_debug.rxData_.RxFloat_buf[5] = 1700; 
+	vofa_debug.rxData_.RxFloat_buf[1] = 14;
+	vofa_debug.rxData_.RxFloat_buf[2] = 1.475;
+	vofa_debug.rxData_.RxFloat_buf[3] = 0.400;
+	vofa_debug.rxData_.RxFloat_buf[4] = 80;
+	vofa_debug.rxData_.RxFloat_buf[5] = 0; 
+	vofa_debug.rxData_.RxFloat_buf[5] = 14950; 
 #endif
 	
 }
+char flag = 0;
+bool catch_ball = false,catch_once = false;
+bool before = false;
 
 extern "C" void Start_tasks(void)
 {
 #ifdef VOFA_DEBUG
-  VOFA_set_pid(&M_Left);
-#endif
-//		M_Left.SetSpeed(-2000);
-//    M_Right.SetSpeed(1000);
-	    GYRO1.Get_Data();
+  VOFA_set_pid(motor_handle);
+#endif	
+	  GYRO1.Get_Data();
+#if 1
+	  dt = ((double)(HAL_GetTick()-current_time))/1000;
 	
-//	if(DetectBtn1.chasis_control_Mode == robot_ctrl)
-//		{
-//			chasis1.robot_cal(xbox1.joy.normalizedLX * Spe_map,
-//	                      xbox1.joy.normalizedLY * Spe_map,
-//	                      xbox1.joy.normalizedRX * W_map);
-//		}
-//		else if(DetectBtn1.chasis_control_Mode == world_ctrl)
-//		{
-//			chasis1.world_cal(xbox1.joy.normalizedLX * Spe_map,
-//	                      xbox1.joy.normalizedLY * Spe_map,
-//	                      xbox1.joy.normalizedRX * W_map,
-//									      action1.GetDeltaData()->D_zAngle);
-//		}
-//		else if(DetectBtn1.chasis_control_Mode == auto_ctrl)
-//		{
-//			point_track1.SetTargetPoint(1000,1000);  //设置目标点位置
-//			//使用斜边模长求出斜边方向的目标速度
-//   		point_track1.point_track_(&action1);
-//			float target_speed_result = position_pid.caculate(point_track1.point_track_info.distan_error,0); 
-//   
-//      //将斜边方向的目标速度乘以夹角求出x方向的目标速度;
-//	    point_track1.target_speed.target_speed_x = target_speed_result * \
-//			                                           cos(point_track1.point_track_info.alfa);         
-//      point_track1.target_speed.target_speed_y = target_speed_result * \
-//			                                           sin(point_track1.point_track_info.alfa);
-//	    //将速度交给运动解算
-//	    chasis1.world_cal(point_track1.target_speed.target_speed_x,
-//                        point_track1.target_speed.target_speed_y,
-//                        0,
-//	    					        action1.GetDeltaData()->D_zAngle);
-//		}
-//		
-//	front_3508.set_current(mypid_front.caculate(front_3508.Set_Point(chasis1.front_wheel_spe),front_3508.rxdata.RPM));
-//  left_3508.set_current(mypid_left.caculate(left_3508.Set_Point(chasis1.left_wheel_spe),left_3508.rxdata.RPM));
-//	right_3508.set_current(mypid_right.caculate(right_3508.Set_Point(chasis1.right_wheel_spe),right_3508.rxdata.RPM));
+	  x_v += (GYRO1.X_Acc-0.0147 ) *dt*9.8;
+	  y_v += (GYRO1.Y_Acc+0.0125)*dt*9.8;
+	  z_v += (GYRO1.Z_Acc-0.98)*dt*9.8;
+	  x_dis += x_v*dt;
+	  y_dis += y_v*dt;
+	  z_dis += z_v*dt;
+#endif 
+	  current_time = HAL_GetTick();
+		static char wait_cnt;
+		if(xbox_vel.test){
+			//测试判断
+			if(chassis.point_set==true)
+			{
+				chassis.chassis_dis_ctrl ();
+			}else{
+				xbox_vel.test = false;
+			}
+		} 
+		
+		else if(xbox_vel.pub_vel()){//手柄控制
+			chassis.chassis_ctrl(xbox_vel.cmd_vel.linear,xbox_vel.cmd_vel.w);
+			chassis.servo_ctrl(&xbox_vel.ball_catch);
+		}
+		//下面是自动的状态判别
+		else if(!before){
+			first_action();//只执行一次
+		}
+		
+		else if(catch_ball){
+			catch_ball_action();
+		}
+		
+		else if(catch_once){
+			back_action();
+		}
+		
+		else if(!catch_once){
+			if (maixcam.cmd.action_sign) 
+			{
+				chassis.linear_vel_ctrl(0.5);
+				if(wait_cnt >= 150){
+					catch_ball = true;
+					wait_cnt = 0;
+					chassis.servo_ctrl_auto(maixcam.cmd.action_sign);
+				}else{
+					wait_cnt++;
+				}
+			}
+			else
+			{
+				chassis.chassis_ctrl(maixcam.cmd.linear,maixcam.cmd.w);
+			}
+		}
+		
+		else{
+			chassis.stop();
+		}
 
-//	/* 需要保证这一个函数在所有电机计算完PID之后才被调用 */
-//	M3508::Send_Motor_data(&hcan1,0x200);
 
 #ifdef VOFA_DEBUG
-  VOFA_establish_channels();
+  VOFA_establish_channels(motor_handle);
 #endif
 
+}
+//动作函数在这里写
 
+void first_action(){
+	static char move_flag;
+	Vector2D turn_pi(0.0,chassis.Now_Location.y+0.2);
+	if(!before){
+		if(!chassis.point_set){
+			  chassis.stop();
+	    switch (move_flag){
+	    case 0:
+				  chassis.goto_point_set(&start);
+	     break;
+	    case 1:
+				  chassis.goto_point_set(&mid);
+					chassis.servo_ctrl_auto(true);
+	     break;
+	    case 2:
+				  chassis.goto_point_set(&start);
+	     break;
+				case 3:
+				  chassis.goto_point_set(&turn_pi);
+	     break;
+				case 4:
+       chassis.servo_ctrl_auto(false);
+				  before =true;
+				  move_flag = 0;
+				  chassis.stop();
+      break;
+      default:
+					chassis.stop();
+      break;
+    }
+			if(!before) move_flag++;
+		}
+		else{
+			chassis.chassis_dis_ctrl();
+		}
+	}
 }
 
+void catch_ball_action(){
+  if(!chassis.point_set){
+		 chassis.stop();
+	  switch (flag){
+		  case 0:
+				chassis.goto_point_set(&mid_point);
+		  break;
+		
+		  case 1:
+				chassis.goto_point_set(&front_area_point);
+		  break;
+		
+		  case 2:
+				chassis.goto_point_set(&ball_area_point);
+		  break;
+		
+			 case 3:
+				chassis.servo_ctrl_auto(false);
+				catch_ball =false;
+				catch_once =true;
+				flag = 0;
+				chassis.stop();
+		  break;
+			 
+		  default:
+				chassis.stop();
+		  break;
+		  }
+		 if(catch_ball) flag++;
+		}
+ else{
+		chassis.chassis_dis_ctrl();
+	}
+}
 
-///* 按键判断任务，每3ms判断一次 判断速度高于回传速度（回传是130Hz左右)*/
-//extern "C" void xbox_detectbtn_tasks(void)
-//{
-//	/* 在非急停的状态下检查是否加速减速 */
-//	if(DetectBtn1.detectButtonEdge(&DetectBtn1.x_r_btn) && \
-//		 Spe_map >= 100 && DetectBtn1.Stop_Flag == Move)
-//	{
-//    Spe_map -= 50;
-//	}
-//	if(DetectBtn1.detectButtonEdge(&DetectBtn1.b_r_btn) && \
-//		Spe_map <= 200 && DetectBtn1.Stop_Flag == Move)
-//	{
-//	  Spe_map += 50;
-//	}
-//	
-//	/* 检查是否急停 */
-//	if(DetectBtn1.detectButtonEdge(&DetectBtn1.RB_r_btn) && \
-//		DetectBtn1.Stop_Flag == Move)
-//	{//只有在运动状态按下才有效，避免和长按的冲突
-//		DetectBtn1.Stop_Flag = Stop;
-//		Spe_map = 0;
-//		W_map   = 0;
-//	}
-//	//长按两秒解锁并恢复初始速度
-//	if( DetectBtn1.detectButtonPress(&DetectBtn1.RB_press_btn,2000) )
-//	{
-//		Spe_map = 50;
-//		W_map   = 30;
-//		DetectBtn1.Stop_Flag = Move;
-//	}
-//	
-//	/* 检查是否更新原点 */
-//	if(DetectBtn1.detectButtonEdge(&DetectBtn1.xbox_r_btn))
-//	{
-//		action1.delta_posture.record_angle = action1.getdata()->zAngle;
-//		action1.delta_posture.record_x     = action1.getdata()->xPos;
-//		action1.delta_posture.record_y     = action1.getdata()->yPos;
-//	}
-//	
-//	/* 检查是否切换底盘控制模式 */
-//	switch ( DetectBtn1.detectButtonEdge(&DetectBtn1.Select_r_btn,2) )
-//	{
-//		case robot_ctrl:
-//			DetectBtn1.chasis_control_Mode = robot_ctrl;
-//		break;
-//		case world_ctrl:
-//			DetectBtn1.chasis_control_Mode = world_ctrl;
-//		break;
-//		case auto_ctrl:
-//			DetectBtn1.chasis_control_Mode = auto_ctrl;
-//		break;
-//	}
-////	if(DetectBtn1.detectButtonEdge(&DetectBtn1.Select_r_btn),2)
-////	{
-//// 		if(DetectBtn1.chasis_control_Mode == robot_ctrl)
-////		{
-////			DetectBtn1.chasis_control_Mode = world_ctrl;
-////		}
-////		else if(DetectBtn1.chasis_control_Mode == robot_ctrl
-////		{
-////			DetectBtn1.chasis_control_Mode = robot_ctrl;
-////		}
-////	}
-//  
-//	
-//	/* 当30ms没有接收到M3508返回的信息，视为掉线，防止留在缓冲数组的数据经ki不断累加
-//	进而导致重新给电机上电时，疯狂旋转	*/
-//	M3508::stop_flag ++;
-//	if(M3508::stop_flag >= 5)
-//	{
-//		M3508::stop_flag = 10;
-//		front_3508.rxdata.RPM = 0;
-//		left_3508.rxdata.RPM = 0;
-//		right_3508.rxdata.RPM = 0;
-//	} 
-//}   
-
-
-
-//extern "C" void point_track_tasks(void)
-//{
-//	 
-////   point_track1.SetTargetPoint(1000,1000);  //设置目标点位置
-////   //使用斜边模长求出斜边方向的目标速度
-////  point_track1.point_track_(&action1);
-////	float target_speed_result = position_pid.caculate(point_track1.point_track_info.distan_error,0); 
-////   
-////   //将斜边方向的目标速度乘以夹角求出x方向的目标速度;
-////	point_track1.target_speed.target_speed_x = target_speed_result * cos(point_track1.point_track_info.alfa);         
-////  point_track1.target_speed.target_speed_y = target_speed_result * sin(point_track1.point_track_info.alfa);
-////	
-////	//将速度交给运动解算
-////	chasis1.world_cal(point_track1.target_speed.target_speed_x,
-////                    point_track1.target_speed.target_speed_y,
-////                    0,
-////						        action1.GetDeltaData()->D_zAngle);
-////   
-////   front_3508.set_current (mypid_front.caculate(front_3508.Set_Point(chasis1.front_wheel_spe),front_3508.rxdata.RPM));
-////   left_3508.set_current  (mypid_left.caculate(left_3508.Set_Point(chasis1.left_wheel_spe),left_3508.rxdata.RPM));
-////	 right_3508.set_current (mypid_right.caculate(right_3508.Set_Point(chasis1.right_wheel_spe),right_3508.rxdata.RPM));
-
-////	/* 需要保证这一个函数在所有电机计算完PID之后才被调用 */
-////	M3508::Send_Motor_data(&hcan1,0x200);
-//}
+void back_action(){
+	static int back_cnt=0,sign =1;
+	chassis.servo_ctrl_auto(false);
+	if (catch_once){
+		if(sign==1){
+			chassis.linear_vel_ctrl(-1);
+		}else if(!chassis.point_set && sign==0){
+			chassis.stop();
+		}
+		
+		back_cnt++;
+		
+		if(back_cnt >= 500 && !chassis.point_set && sign!=0){
+			chassis.goto_point_set(&mid_point);
+			sign = 0;
+		}
+		
+		if(chassis.point_set && back_cnt >= 510){
+			chassis.chassis_dis_ctrl();
+		}else if(!chassis.point_set && back_cnt >= 510){
+			chassis.stop();
+			sign = 1;
+			back_cnt=0;
+			catch_once = false;
+		}
+	}
+}

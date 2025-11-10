@@ -5,7 +5,6 @@ extern "C"
 {
 #endif
 #include "pid.h"
-#include "pid_init.h"
 	
 void PID_Init(void);
 
@@ -18,6 +17,8 @@ extern pid_func_t wheel_func ;
 extern pid mypid_front;
 extern pid mypid_left;
 extern pid mypid_right;
+extern pid mypid_angle;
+extern pid mypid_dis;
 
 extern pid_param_t position_pid_param;
 extern pid_func_t position_pid_func;

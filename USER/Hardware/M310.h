@@ -6,7 +6,6 @@ extern "C"
 #endif
 
 /*在此处引用外部文件：       begin*/	
-#include "main.h"
 #include "tim.h"
 #include "pid.h"
 /*引用外部文件end*/	
@@ -46,6 +45,9 @@ public:
 	pid *pM310_pid;
 	M310_Info_t M310_info;
   TIM_Info_t TIM_info;
+	int16_t Pause_Count;
+	int16_t Now_Speed;
+	int16_t this_count;
 
 	M310(TIM_HandleTypeDef *pPWM_htimx, TIM_HandleTypeDef *pEncoder_htimy, 
        uint32_t PWM_channelx,    uint32_t PWM_channely,

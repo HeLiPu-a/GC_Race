@@ -18,8 +18,11 @@ M310::M310(TIM_HandleTypeDef *pPWM_htimx, TIM_HandleTypeDef *pEncoder_htimy,
 
 void M310::GetSpeed()
 {
-	  int16_t count = __HAL_TIM_GetCounter(TIM_info.pEncoder_htimy)*200;
-    M310_info.current_speed = (float)count;
+	  int16_t count = __HAL_TIM_GetCounter(TIM_info.pEncoder_htimy);
+		Pause_Count += count;
+		this_count = count;
+    M310_info.current_speed = (float)count * 14.0f;
+		Now_Speed = M310_info.current_speed * 0.01833;
     __HAL_TIM_SET_COUNTER(TIM_info.pEncoder_htimy,0);
 }
 
@@ -39,6 +42,7 @@ void M310::M_Init()
   HAL_TIM_PWM_Start(TIM_info.pPWM_htimx,TIM_info.PWM_y);
   HAL_TIM_Encoder_Start(TIM_info.pEncoder_htimy,TIM_info.Encoder_x);
 	HAL_TIM_Encoder_Start(TIM_info.pEncoder_htimy,TIM_info.Encoder_y); 
+	Pause_Count = 0;
 //		HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_1);
 //  HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_2);
 //////	HAL_TIM_PWM_Start(&htim9,TIM_CHANNEL_1);
